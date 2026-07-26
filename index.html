@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEVICE LOCKED BY LITECHNO</title>
+    <style>
+        /* --- 1. RESET & BASE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* Menggunakan font monospace agar terlihat seperti Terminal/BIOS */
+            font-family: 'Courier New', Courier, monospace;
+            user-select: none; /* User tidak bisa blokir teks */
+        }
+
+        body {
+            background-color: #000; /* Latar hitam pekat */
+            color: #ff0000; /* Warna teks utama merah (Red Matrix) */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- 2. MATRIX RAIN BACKGROUND (SAMA SEPERTI FOTO) --- */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Di bawah kotak kunci */
+            opacity: 0.3; /* Sedikit transparan agar teks utama jelas */
+        }
+
+        /* --- 3. KOTAK KUNCI UTAMA (GAYA BIOS/TERMINAL) --- */
+        .lock-box {
+            position: relative;
+            z-index: 10; /* Di atas matrix */
+            background-color: rgba(0, 0, 0, 0.9); /* Hitam pekat, sedikit transparan */
+            border: 3px solid #ff0000; /* Border merah tebal */
+            border-radius: 8px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            /* Efek glow merah di sekitar kotak */
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.7), inset 0 0 15px rgba(255, 0, 0, 0.4);
+            animation: pulseBox 3s infinite alternate; /* Animasi berdenyut */
+        }
+
+        @keyframes pulseBox {
+            0% { box-shadow: 0 0 20px rgba(255, 0, 0, 0.6); }
+            100% { box-shadow: 0 0 40px rgba(255, 0, 0, 0.9); }
+        }
+
+        /* --- 4. JUDUL & TEKS UTAMA --- */
+        h1 {
+            font-size: 2rem;
+            color: #ffffff; /* Putih (Sesuai Foto) */
+            text-shadow: 0 0 10px #ff0000;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #ffffff; /* Putih (Sesuai Foto) */
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        /* --- 5. TERMINAL LOGS (GAYA BIOS) --- */
+        .terminal-logs {
+            background-color: #080808;
+            border: 1px solid #333;
+            color: #00ff00; /* Hijau terminal (Sesuai Foto) */
+            font-size: 0.8rem;
+            text-align: left;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            height: 120px;
+            overflow-y: hidden; /* Sembunyikan scroll */
+            line-height: 1.5;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        /* --- 6. KOLOM INPUT & TOMBOL --- */
+        .input-area {
+            margin-bottom: 10px;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            background-color: transparent;
+            border: 2px solid #ff0000;
+            color: #fff;
+            padding: 12px;
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 5px;
+            border-radius: 4px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        input[type="password"]:focus {
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        button {
+            background-color: #ff0000; /* Merah (Sesuai Foto) */
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        button:hover {
+            background-color: #fff;
+            color: #ff0000;
+            box-shadow: 0 0 20px #fff;
+        }
+
+        /* --- 7. PESAN STATUS (SAMA SEPERTI FOTO) --- */
+        #status-message {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ff0000; /* Merah pekat */
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-height: 24px;
+            animation: blink 0.8s infinite; /* Berkedip */
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.1; }
+        }
+
+        /* --- 8. CRT SCANLINE EFFECT (KESAN JADUL) --- */
+        .crt-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 20; /* Di atas segalanya */
+            pointer-events: none; /* Tidak menghalangi klik */
+            opacity: 0.2;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Canvas untuk Background Matrix Rain Merah -->
+    <canvas id="matrix"></canvas>
+    
+    <!-- Efek Garis CRT JADUL -->
+    <div class="crt-overlay"></div>
+
+    <!-- Kotak Kunci Utama (Tampilan seperti di Foto) -->
+    <div class="lock-box">
+        <h1>DEVICE LOCKED</h1>
+        <p class="subtitle">BY LITECHNO HARDWARE SECURITY</p>
+
+        <!-- Bagian Terminal Hijau -->
+        <div class="terminal-logs" id="terminal">
+            <!-- Teks akan diisi oleh JavaScript -->
+        </div>
+
+        <div class="input-area">
+            <input type="password" id="access-key" placeholder="••••••" maxlength="12">
+            <br>
+            <button onclick="checkPassword()">ENTER</button>
+        </div>
+
+        <!-- Pesan Merah Berkedip "SYSTEM FAILED" (Sesuai Foto) -->
+        <div id="status-message">SYSTEM FAILED</div>
+    </div>
+
+    <script>
+        // --- 1. SCRIPT BACKGROUND MATRIX RAIN MERAH ---
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const nums = '0123456789';
+        const alphabet = katakana + latin + nums;
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const rainDrops = [];
+
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = 1;
+        }
+
+        const drawMatrix = () => {
+            // Latar belakang transparan untuk efek trail
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ff0000'; // Warna Merah (Sesuai Foto)
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        };
+
+        setInterval(drawMatrix, 30); // Kecepatan Matrix
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // --- 2. SCRIPT TYPING EFFECT DI TERMINAL HIJAU ---
+        const logs = [
+            "> INITIALIZING SECURITY PROTOCOL...",
+            "> ERROR: DEVICE ID_NOT_FOUND",
+            "> LITECHNO HARDWARE LOCK ACTIVE",
+            "> UNAUTHORIZED ACCESS DETECTED",
+            "> PREVENTING I/O EXFILTRATION...",
+            "> SYSTEM FAILED. ENTER MASTER KEY:"
+        ];
+
+        let logIndex = 0;
+        const terminalHTML = document.getElementById('terminal');
+
+        function typeLogs() {
+            if (logIndex < logs.length) {
+                terminalHTML.innerHTML += logs[logIndex] + "<br>";
+                terminalHTML.scrollTop = terminalHTML.scrollHeight; // Auto-scroll down
+                logIndex++;
+                setTimeout(typeLogs, 700); // Kecepatan mengetik log (ms)
+            }
+        }
+
+        // Mulai ketik log saat halaman dimuat
+        setTimeout(typeLogs, 500);
+
+        // --- 3. SCRIPT VALIDASI KUNCI (PASSWORD) ---
+        function checkPassword() {
+            const input = document.getElementById('access-key').value;
+            const status = document.getElementById('status-message');
+            
+            // Password bawaan (Bisa kamu ganti)
+            const MASTER_KEY = "LITECHNO";
+
+            if (input === MASTER_KEY) {
+                // Jika Benar
+                status.style.color = "#00ff00"; // Ganti Hijau
+                status.style.animation = "none"; // Berhenti berkedip
+                status.innerText = "ACCESS GRANTED. BOOTING...";
+                
+                // Tambahkan log sukses ke terminal
+                terminalHTML.innerHTML += "<br><span style='color:white'>> KEY ACCEPTED. DESYNCING LOCK...</span>";
+                
+                setTimeout(() => {
+                    alert("Sistem Terbuka! Selamat kembali.");
+                    window.location.reload(); // Reset halaman
+                }, 1500);
+            } else {
+                // Jika Salah
+                status.style.color = "#ff0000"; // Merah pekat
+                status.innerText = "ACCESS DENIED!";
+                
+                // Efek getar kotak kunci
+                const box = document.querySelector('.lock-box');
+                box.style.animation = "shake 0.3s ease";
+                
+                // Reset password input
+                document.getElementById('access-key').value = "";
+
+                // Hapus efek getar setelah selesai
+                setTimeout(() => {
+                    box.style.animation = "pulseBox 3s infinite alternate";
+                    status.innerText = "SYSTEM FAILED"; // Kembalikan ke teks asli foto
+                }, 1000);
+            }
+        }
+
+        // Tambahkan fungsi tekan 'Enter' pada input
+        document.getElementById('access-key').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+    </script>
+</body>
+</html>
